@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>F'J Early-Warning Financial Contagion System</title>
+
+<!-- D3.js -->
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<!-- MathJax for LaTeX -->
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+  :root{
+    --bg:#f7fafc; --card:#ffffff; --accent:#0ea5a4; --accent2:#2563eb; --muted:#475569;
+    --danger:#ef4444; --warn:#f59e0b; --ok:#10b981; --radius:12px;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Roboto,Arial;background:linear-gradient(180deg,#f7fafc,#eef2ff);color:#0f172a}
+  .wrap{max-width:1200px;margin:16px auto;padding:14px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:48px;height:55px;padding-top: 7px; border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+  h1{font-size:18px;margin:0}
+  .small{font-size:13px;color:var(--muted)}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  nav a{padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--muted);background:transparent}
+  nav a.active{background:#eef2ff;color:var(--accent2);font-weight:700}
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:14px;margin-top:12px}
+  .card{background:var(--card);padding:12px;border-radius:var(--radius);box-shadow:0 8px 20px rgba(2,6,23,0.06)}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type=file], input[type=number], select, textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #e6edf0;background:#fff}
+  .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .btn{padding:8px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:600;background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+  .btn.ghost{background:#fff;border:1px solid #e6edf0;color:var(--muted)}
+  .btn.accent{background:var(--accent2)}
+  #viz{width:100%;height:560px;border-radius:10px;background:white;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px;border-bottom:1px solid #eef2f7;text-align:left}
+  .status{margin-top:8px;font-size:13px}
+  .controls{display:flex;flex-direction:column;gap:10px}
+  .legend{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .legend .pill{width:14px;height:14px;border-radius:3px;display:inline-block;margin-right:6px}
+  @media(max-width:920px){ .grid{grid-template-columns:1fr} #viz{height:420px} }
+  .flag-btn{background:transparent;border:none;cursor:pointer;font-size:20px;padding:6px}
+  .lang-row{display:inline-block;gap:6px;align-items:center}
+  .sup-grid{display:flex;gap:12px;flex-wrap:wrap}
+  .sup-card{flex:1 1 180px;background:linear-gradient(180deg,#fff,#fbfbff);padding:10px;border-radius:10px;border:1px solid #eef2f7;text-align:center}
+  .codebox{background:#0f172a03;padding:10px;border-radius:8px;border:1px solid #eef2f7;font-family:monospace;font-size:13px;white-space:pre-wrap}
+  .chart{width:100%;height:220px}
+  #tip{position:absolute;padding:8px;background:rgba(0,0,0,0.75);color:#fff;border-radius:6px;font-size:12px;pointer-events:none;display:none}
+</style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <div class="brand">
+        <div class="logo">FJ</div>
+        <div>
+          <h1 id="iu_title">F'J AIBUKS Early Warning Financial Contagion System</h1>
+          <div class="small" id="iu_sub">Mathematical modelling & browser-based early warning for financial networks.</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <nav>
+          <a href="#" data-view="home" class="active">Home</a>
+          <a href="#" data-view="sim">Simulation</a>
+          <a href="#" data-view="models">Models</a>
+          <a href="#" data-view="debtrank">DebtRank</a>
+          <a href="#" data-view="firesale">Fire-Sale</a>
+          <a href="#" data-view="sup">Supervisors</a>
+          <a href="#" data-view="demo">Demo</a>
+          <a href="#" data-view="readme">README</a>
+        </nav>
+
+        <div class="lang-row" id="langRow">
+          <!-- flags will be inserted here -->
+        </div>
+
+        <button id="downloadTemplates" class="btn ghost">Download CSV</button>
+        <button id="btnDemo" class="btn">Run Demo</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- HOME -->
+      <section id="home" class="card section active">
+        <h2 id="home_h" style="margin:0">Mathematical Modelling and Risk Management in Financial Networks</h2>
+        <p class="small" id="home_p">This site demonstrates clearing (Eisenberg–Noe), early-warning risk index, DebtRank and a simple fire-sale channel — all client-side.</p>
+        <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+          <div class="card" style="flex:1;min-width:220px"><h4>Purpose</h4><p class="small">Educational & research demo for systemic risk scenarios.</p></div>
+          <div class="card" style="flex:1;min-width:220px"><h4>Users</h4><ul class="small"><li>Students</li><li>Researchers</li><li>Lecturers</li></ul></div>
+          <div class="card" style="flex:1;min-width:220px"><h4>Quick start</h4><ol class="small"><li>Download CSVs</li><li>Load sample or upload</li><li>Run simulation</li></ol></div>
+        </div>
+      </section>
+
+      <!-- SIMULATION -->
+      <section id="sim" class="section card" style="display:none">
+        <div class="grid">
+          <aside class="card">
+            <div class="controls">
+              <div><label id="lbl_banks">Banks CSV (one row per bank)</label>
+                <input id="banksFile" type="file" accept=".csv"><div class="small" id="hint_banks">Columns: bank_id,bank_name,total_assets,total_liabilities,equity,external_assets</div></div>
+
+              <div><label id="lbl_exposures">Exposures CSV (edge list)</label>
+                <input id="expFile" type="file" accept=".csv"><div class="small" id="hint_exposures">Columns: from_bank_id,to_bank_id,amount</div></div>
+
+              <div class="row"><label style="flex:1" id="lbl_or">Or use sample data</label><button id="loadSample" class="btn ghost">Load Sample</button></div>
+
+              <div><label id="lbl_shock">Shock type</label>
+                <select id="shockType"><option value="none">None</option><option value="single">Single external shock</option><option value="fx">Uniform FX shock</option></select></div>
+
+              <div id="shockControls" style="display:none">
+                <label id="lbl_shockBank">Target bank id (single shock)</label><input id="shockBank" type="number" min="0" value="1">
+                <label id="lbl_shockMag">Shock magnitude (0-1)</label><input id="shockMag" type="number" min="0" max="1" step="0.01" value="0.3">
+              </div>
+
+              <div><label id="lbl_recovery">Recovery controls (alpha / beta)</label><div class="small" id="hint_recovery">Alpha: external asset multiplier. Beta: recovery on incoming payments.</div>
+                <div class="row"><input id="alpha" type="range" min="0" max="1" step="0.01" value="1"><input id="alphaNum" type="number" min="0" max="1" step="0.01" value="1" style="width:70px"></div>
+                <div class="row"><input id="beta" type="range" min="0" max="1" step="0.01" value="1"><input id="betaNum" type="number" min="0" max="1" step="0.01" value="1" style="width:70px"></div>
+              </div>
+
+              <div><label class="fw">Risk index weights (normalize)</label>
+                <div class="small">Set and Run — weights normalized automatically.</div>
+                <div class="row small"><div style="width:80px">Equity</div><input id="w_equity" type="range" min="0" max="1" step="0.01" value="0.4"><input id="w_equity_n" type="number" step="0.01" value="0.4" style="width:60px"></div>
+                <div class="row small"><div style="width:80px">Leverage</div><input id="w_leverage" type="range" min="0" max="1" step="0.01" value="0.2"><input id="w_leverage_n" type="number" step="0.01" value="0.2" style="width:60px"></div>
+                <div class="row small"><div style="width:80px">External</div><input id="w_external" type="range" min="0" max="1" step="0.01" value="0.2"><input id="w_external_n" type="number" step="0.01" value="0.2" style="width:60px"></div>
+                <div class="row small"><div style="width:80px">Centrality</div><input id="w_cent" type="range" min="0" max="1" step="0.01" value="0.2"><input id="w_cent_n" type="number" step="0.01" value="0.2" style="width:60px"></div>
+              </div>
+
+              <div class="row"><label style="flex:1">Warning threshold (0-1)</label><input id="warnTh" type="number" min="0" max="1" step="0.01" value="0.4" style="width:90px"><label style="flex:1">Critical threshold (0-1)</label><input id="critTh" type="number" min="0" max="1" step="0.01" value="0.7" style="width:90px"></div>
+
+              <div class="row"><button id="runBtn" class="btn">Run (Simulate & Early-Warn)</button><button id="exportBtn" class="btn ghost">Export CSV</button></div>
+              <div class="status" id="status">Status: idle</div>
+              <div class="small">Client-side demo — for many nodes use a server-side engine.</div>
+            </div>
+          </aside>
+
+          <div>
+            <div class="card" id="viz"><svg id="svgViz" width="100%" height="560"></svg></div>
+            <div style="height:12px"></div>
+            <div class="card">
+              <h3 id="ui_results">Results</h3>
+              <div id="summary" class="small">No simulation yet.</div>
+              <div style="height:8px"></div>
+              <div style="max-height:260px;overflow:auto">
+                <table id="resultsTable"><thead><tr><th>Bank ID</th><th>Name</th><th>EquityRatio</th><th>Leverage</th><th>External</th><th>Cent</th><th>R</th><th>Status</th></tr></thead><tbody></tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODELS -->
+      <section id="models" class="section card" style="display:none">
+        <h2>Mathematical Foundation</h2>
+        <h4>Eisenberg–Noe Clearing (brief)</h4>
+        <p class="small" id="models_en">
+          Let \(\bar p_i=\sum_j L_{ij}\), \(e_i\) external assets and \(\Pi_{ij}=L_{ij}/\bar p_i\).
+          Clearing payments satisfy \(p_i=\min\{\bar p_i, e_i + \sum_j \Pi_{ji} p_j\}\).
+        </p>
+        <p class="small" id="models_ha" style="display:none">
+          (Hausa) Taƙaitaccen bayani: ... (za a fassara)
+        </p>
+
+        <h4>Risk Index R</h4>
+        <p class="small">We combine balance-sheet and centrality metrics:
+          \(R_i = w_1(1 - equity\_ratio_i) + w_2 leverage\_norm_i + w_3 external\_norm_i + w_4 centrality_i.\)
+        </p>
+
+        <h4>DebtRank & Fire-Sale (brief)</h4>
+        <p class="small">DebtRank (Battiston et al.) measures systemic importance by distress propagation. Fire-sale models price impact when many assets are sold.</p>
+      </section>
+
+      <!-- DebtRank -->
+      <section id="debtrank" class="section card" style="display:none">
+        <h2>DebtRank</h2>
+        <p class="small">Compute simple DebtRank-like score from exposures.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1" class="card"><button id="runDebtRank" class="btn">Compute DebtRank</button><button id="exportDebt" class="btn ghost">Export DebtRank</button></div>
+          <div style="flex:2" class="card"><div id="debtRankChart" class="chart"></div><div id="debtRankList" class="small"></div></div>
+        </div>
+      </section>
+
+      <!-- Fire-sale -->
+      <section id="firesale" class="section card" style="display:none">
+        <h2>Fire-Sale Extension</h2>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1" class="card">
+            <label>Price-impact λ</label><input id="lambda" type="number" min="0" max="1" step="0.01" value="0.3">
+            <label>Liquidation fraction</label><input id="liqFrac" type="number" min="0" max="1" step="0.01" value="0.2">
+            <div style="height:8px"></div>
+            <button id="runFire" class="btn">Run Fire-Sale</button>
+            <button id="exportFire" class="btn ghost">Export Fire</button>
+          </div>
+          <div style="flex:2" class="card"><div id="fireChart" class="chart"></div><div id="fireInfo" class="small"></div></div>
+        </div>
+      </section>
+
+      <!-- Supervisors -->
+      <section id="sup" class="section card" style="display:none">
+        <h2>Supervisors</h2>
+        <div class="sup-grid">
+          <div class="sup-card"><h2>Dr Babangida bature (UMYUK)</h2><p class="small">Lead Supervisor</p></div>
+          <div class="sup-card"><h2>Mlm Aminu Hamisu (UMYUK)</h2><p class="small">Modeling</p></div>
+          <div class="sup-card"><h2>Dr Ibrahim Muawiyya Idris (UMYUK)</h2><p class="small">Technical</p></div>
+          <div class="sup-card"><h2>Mr Ahmad Ibrahim Fj aibuks global founder</h2><p class="small">founder</p></div>
+        </div>
+      </section>
+
+      <!-- Demo -->
+      <section id="demo" class="section card" style="display:none">
+        <h2>Demo (students)</h2>
+        <p class="small">Use sample if you don't have real bank files.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="demoLoadRun" class="btn">Load & Run Sample</button><button id="demoLoad" class="btn ghost">Load Sample Only</button><button id="demoReset" class="btn ghost">Reset</button></div>
+      </section>
+
+      <!-- README -->
+      <section id="readme" class="section card" style="display:none">
+        <h2>README</h2>
+        <div class="small">
+          <h4>How to use</h4>
+          <ol><li>Download templates</li><li>Upload banks.csv & exposures.csv</li><li>Adjust parameters</li><li>Run & export results</li></ol>
+          <h4>CSV format</h4>
+          <pre class="codebox">banks.csv
+bank_id,bank_name,<br>total_assets,<br>total_liabilities,<br>equity,external_assets
+1,Alpha Bank,1000,900,100,200
+
+exposures.csv
+from_bank_id,to_bank_id,amount
+1,2,120
+...</pre>
+          <h4>Limitations</h4>
+          <ul><li>Client-side only</li><li>Educational/demo models</li></ul>
+        </div>
+      </section>
+    </main>   
+    
+    <div id="tip"></div>
+    <div style="margin-top:24px;text-align:center;color:var(--muted);font-size:13px">
+          <p>phone:+2349134093723</p>
+    <p>mail:doctora4508@gmail.com</p>
+    </div>
+
+    <div style="margin-top:12px;text-align:center;color:var(--muted)">&copy; 2025 FJ AIBUKS GLOBAL Mathematical Modelling & Risk Management in Financial Networks</div>
+  </div>
+
+<script>
+/* -------------------------------------------
+   TRANSLATIONS (10 languages, manual)
+   Codes: en, ha, ar, zh, hi, fr, es, pt, ru, tr
+   ------------------------------------------- */
+const LANGS = [
+  {code:'en', name:'English', flag:'🇬🇧'},
+  {code:'ha', name:'Hausa', flag:'🇳🇬'},
+  {code:'ar', name:'العربية', flag:'🇸🇦'},
+  {code:'zh', name:'中文', flag:'🇨🇳'},
+  {code:'hi', name:'हिन्दी', flag:'🇮🇳'},
+  {code:'fr', name:'Français', flag:'🇫🇷'},
+  {code:'es', name:'Español', flag:'🇪🇸'},
+  {code:'pt', name:'Português', flag:'🇵🇹'},
+  {code:'ru', name:'Русский', flag:'🇷🇺'},
+  {code:'tr', name:'Türkçe', flag:'🇹🇷'}
+];
+
+const TRANSLATIONS = {
+  en: {
+    title: "F'J AIBUKS Early-Warning Financial Contagion System",
+    sub: "Mathematical modelling & browser-based early warning for financial networks.",
+    nav: {home:"Home", sim:"Simulation", models:"Models", debtrank:"DebtRank", firesale:"Fire-Sale", sup:"Supervisors", demo:"Demo", readme:"README"},
+    download: "Download CSV",
+    demoBtn: "Run Demo",
+    run: "Run (Simulate & Early-Warn)",
+    export: "Export CSV",
+    status_idle: "Status: idle",
+    status_running: "Running simulation...",
+    status_done: "Simulation complete",
+    banks: "Banks CSV (one row per bank)",
+    exposures: "Exposures CSV (edge list)",
+    orUse: "Or use sample data",
+    loadSample: "Load Sample",
+    shockType: "Shock type",
+    shockSingle: "Single external shock",
+    shockFX: "Uniform FX shock",
+    shockBank: "Target bank id (single shock)",
+    shockMag: "Shock magnitude (0-1)",
+    recovery: "Recovery controls (alpha / beta)",
+    hintRecovery: "Alpha: external asset multiplier. Beta: recovery on incoming payments.",
+    weights: "Risk index weights (normalize)",
+    warnTh: "Warning threshold",
+    critTh: "Critical threshold",
+    models_title: "Mathematical Foundation",
+    readme_title: "README",
+    demo_note: "Use sample if you don't have real bank data."
+  },
+  ha: {
+    title: "F'J AIBUKS Tsarin Gargadi na Yaduwar Matsalar Banki",
+    sub: "Samfuran lissafi & gargadi a browser don hanyoyin sadarwar banki.",
+    nav: {home:"Gida", sim:"Kwaikwayo", models:"Models", debtrank:"DebtRank", firesale:"Fire-Sale", sup:"Masu Kula", demo:"Demo", readme:"README"},
+    download: "Sauke CSV",
+    demoBtn: "Gudanar Demo",
+    run: "Gudanar (Kwaikwayo & Gargadi)",
+    export: "Fitar CSV",
+    status_idle: "Matsayi: a hutu",
+    status_running: "Ana gudanar da kwaikwayo...",
+    status_done: "An kammala kwaikwayo",
+    banks: "Banks CSV (layi guda banki ɗaya)",
+    exposures: "Exposures CSV (jerin hulɗa)",
+    orUse: "Ko amfani da samfur",
+    loadSample: "Loda Samfur",
+    shockType: "Nau'in girgiza",
+    shockSingle: "Girgiza na waje (banki daya)",
+    shockFX: "Girgiza FX na gama-gari",
+    shockBank: "ID na banki (ga girgiza daya)",
+    shockMag: "Girman girgiza (0-1)",
+    recovery: "Saitin dawo (alpha / beta)",
+    hintRecovery: "Alpha: multipiler na external assets. Beta: dawo daga biyan da ake samu.",
+    weights: "Nauyin R (a daidaita)",
+    warnTh: "Matakin Gargadi",
+    critTh: "Matakin Motsi",
+    models_title: "Asalin Lissafi",
+    readme_title: "README",
+    demo_note: "Yi amfani da samfur idan bakada ainihin bayanan banki."
+  },
+  ar: {
+    title: "F'J AIBUKS نظام الإنذار المبكر لعدوى البنوك",
+    sub: "نماذج رياضية والتنبيه المبكر في المتصفح لشبكات مالية.",
+    nav: {home:"الرئيسية", sim:"المحاكاة", models:"النماذج", debtrank:"DebtRank", firesale:"Fire-Sale", sup:"المشرفون", demo:"عرض", readme:"README"},
+    download: "تحميل CSV",
+    demoBtn: "تشغيل العرض",
+    run: "تشغيل (محاكاة وتنبيه مبكر)",
+    export: "تصدير CSV",
+    status_idle: "الحالة: خامل",
+    status_running: "جارِ تشغيل المحاكاة...",
+    status_done: "اكتملت المحاكاة",
+    banks: "ملف البنوك (سطر لكل بنك)",
+    exposures: "ملف التعرضات (قائمة الحواف)",
+    orUse: "أو استخدم بيانات تجريبية",
+    loadSample: "تحميل عينة",
+    shockType: "نوع الصدمة",
+    shockSingle: "صدمة خارجية لبنك واحد",
+    shockFX: "صدمة صرف موحدة",
+    shockBank: "معرّف البنك الهدف",
+    shockMag: "حجم الصدمة (0-1)",
+    recovery: "ضوابط الاسترداد (alpha / beta)",
+    hintRecovery: "Alpha: مضاعف الأصول الخارجية. Beta: استرداد المدفوعات الواردة.",
+    weights: "أوزان مؤشر المخاطرة (تطبيع)",
+    warnTh: "عتبة التحذير",
+    critTh: "العتبة الحرجة",
+    models_title: "الأساس الرياضي",
+    readme_title: "README",
+    demo_note: "استخدم العينة إن لم تكن لديك بيانات بنكية حقيقية."
+  },
+  zh: {
+    title: "F'J AIBUKS 银行传染预警系统",
+    sub: "基于浏览器的数学建模与金融网络预警。",
+    nav: {home:"首页", sim:"模拟", models:"模型", debtrank:"DebtRank", firesale:"抛售模型", sup:"导师", demo:"演示", readme:"README"},
+    download: "下载 CSV",
+    demoBtn: "运行演示",
+    run: "运行（模拟与预警）",
+    export: "导出 CSV",
+    status_idle: "状态：空闲",
+    status_running: "正在运行模拟...",
+    status_done: "模拟完成",
+    banks: "Banks CSV（每行一个银行）",
+    exposures: "Exposures CSV（边列表）",
+    orUse: "或使用示例数据",
+    loadSample: "加载示例",
+    shockType: "冲击类型",
+    shockSingle: "单个银行外部冲击",
+    shockFX: "统一汇率冲击",
+    shockBank: "目标银行 ID",
+    shockMag: "冲击强度 (0-1)",
+    recovery: "恢复控制 (alpha / beta)",
+    hintRecovery: "Alpha：外部资产倍数。Beta：到账回收率。",
+    weights: "风险指标权重（归一）",
+    warnTh: "警告阈值",
+    critTh: "关键阈值",
+    models_title: "数学基础",
+    readme_title: "README",
+    demo_note: "没有真实银行数据，请使用示例。"
+  },
+  hi: {
+    title: "F'J AIBUKS बैंक संक्रमण पूर्व चेतावनी",
+    sub: "वित्तीय नेटवर्क के लिए गणितीय मॉडलिंग और ब्राउज़र-आधारित अलर्ट।",
+    nav: {home:"होम", sim:"सिमुलेशन", models:"मॉडल", debtrank:"DebtRank", firesale:"Fire-Sale", sup:"सुपरवाइजर", demo:"डेमो", readme:"README"},
+    download: "CSV डाउनलोड",
+    demoBtn: "डेमो चलाएँ",
+    run: "चलाएँ (सिमुलेट & पूर्व चेतावनी)",
+    export: "CSV एक्सपोर्ट",
+    status_idle: "स्थिति: निष्क्रिय",
+    status_running: "सिमुलेशन चल रहा है...",
+    status_done: "सिमुलेशन पूर्ण",
+    banks: "Banks CSV (प्रत्येक बैंक के लिए एक पंक्ति)",
+    exposures: "Exposures CSV (एज सूची)",
+    orUse: "या सैंपल डेटा उपयोग करें",
+    loadSample: "सैंपल लोड करें",
+    shockType: "शॉक प्रकार",
+    shockSingle: "एकल बैंक बाहरी शॉक",
+    shockFX: "यूनिफॉर्म FX शॉक",
+    shockBank: "लक्षित बैंक ID",
+    shockMag: "शॉक परिमाण (0-1)",
+    recovery: "रिकवरी नियंत्रण (alpha / beta)",
+    hintRecovery: "Alpha: बाहरी संपत्ति गुणक। Beta: आने वाले भुगतान की रिकवरी।",
+    weights: "रिस्क इंडेक्स वेट्स (नॉर्मलाइज़)",
+    warnTh: "वॉर्निंग थ्रेशहोल्ड",
+    critTh: "क्रिटिकल थ्रेशहोल्ड",
+    models_title: "गणितीय आधार",
+    readme_title: "README",
+    demo_note: "यदि वास्तविक बैंक डेटा नहीं है तो सैंपल का उपयोग करें।"
+  },
+  fr: {
+    title: "F'J AIBUKS Système d'Alerte Précoce de Contagion Bancaire",
+    sub: "Modélisation mathématique et alerte dans le navigateur pour réseaux financiers.",
+    nav: {home:"Accueil", sim:"Simulation", models:"Modèles", debtrank:"DebtRank", firesale:"Fire-Sale", sup:"Superviseurs", demo:"Demo", readme:"README"},
+    download: "Télécharger CSV",
+    demoBtn: "Lancer la démo",
+    run: "Lancer (Simuler & Alerte)",
+    export: "Exporter CSV",
+    status_idle: "État : inactif",
+    status_running: "Exécution de la simulation...",
+    status_done: "Simulation terminée",
+    banks: "Banks CSV (une ligne par banque)",
+    exposures: "Exposures CSV (liste arêtes)",
+    orUse: "Ou utiliser des données d'exemple",
+    loadSample: "Charger l'exemple",
+    shockType: "Type de choc",
+    shockSingle: "Choc externe sur une banque",
+    shockFX: "Choc FX uniforme",
+    shockBank: "ID banque cible",
+    shockMag: "Amplitude du choc (0-1)",
+    recovery: "Contrôles de récupération (alpha / beta)",
+    hintRecovery: "Alpha : multiplicateur d'actifs externes. Beta : récupération des paiements entrants.",
+    weights: "Poids de l'indice de risque (normaliser)",
+    warnTh: "Seuil d'alerte",
+    critTh: "Seuil critique",
+    models_title: "Fondements mathématiques",
+    readme_title: "README",
+    demo_note: "Utilisez l'exemple si pas de données bancaires réelles."
+  },
+  es: {
+    title: "F'J AIBUKS Sistema de Alerta Temprana de Contagio Bancario",
+    sub: "Modelado matemático y alertas en navegador para redes financieras.",
+    nav: {home:"Inicio", sim:"Simulación", models:"Modelos", debtrank:"DebtRank", firesale:"Fire-Sale", sup:"Supervisores", demo:"Demo", readme:"README"},
+    download: "Descargar CSV",
+    demoBtn: "Ejecutar Demo",
+    run: "Ejecutar (Simular & Alerta)",
+    export: "Exportar CSV",
+    status_idle: "Estado: inactivo",
+    status_running: "Ejecutando simulación...",
+    status_done: "Simulación completa",
+    banks: "Banks CSV (una fila por banco)",
+    exposures: "Exposures CSV (lista de aristas)",
+    orUse: "O usar datos de ejemplo",
+    loadSample: "Cargar ejemplo",
+    shockType: "Tipo de choque",
+    shockSingle: "Choque externo a un banco",
+    shockFX: "Choque FX uniforme",
+    shockBank: "ID banco objetivo",
+    shockMag: "Magnitud (0-1)",
+    recovery: "Controles de recuperación (alpha / beta)",
+    hintRecovery: "Alpha: multiplicador activos externos. Beta: recuperación pagos entrantes.",
+    weights: "Pesos índice de riesgo (normalizar)",
+    warnTh: "Umbral de aviso",
+    critTh: "Umbral crítico",
+    models_title: "Fundamentos matemáticos",
+    readme_title: "README",
+    demo_note: "Usa el ejemplo si no tienes datos reales."
+  },
+  pt: {
+    title: "F'J AIBUKS Sistema de Alerta Precoce de Contágio Bancário",
+    sub: "Modelagem matemática e alerta no navegador para redes financeiras.",
+    nav: {home:"Início", sim:"Simulação", models:"Modelos", debtrank:"DebtRank", firesale:"Fire-Sale", sup:"Supervisores", demo:"Demo", readme:"README"},
+    download: "Baixar CSV",
+    demoBtn: "Executar Demo",
+    run: "Executar (Simular & Alerta)",
+    export: "Exportar CSV",
+    status_idle: "Estado: inativo",
+    status_running: "Executando simulação...",
+    status_done: "Simulação concluída",
+    banks: "Banks CSV (uma linha por banco)",
+    exposures: "Exposures CSV (lista de arestas)",
+    orUse: "Ou usar dados de exemplo",
+    loadSample: "Carregar exemplo",
+    shockType: "Tipo de choque",
+    shockSingle: "Choque externo a um banco",
+    shockFX: "Choque FX uniforme",
+    shockBank: "ID banco alvo",
+    shockMag: "Magnitude (0-1)",
+    recovery: "Controles de recuperação (alpha / beta)",
+    hintRecovery: "Alpha: multiplicador de ativos externos. Beta: recuperação de pagamentos.",
+    weights: "Pesos do índice de risco (normalizar)",
+    warnTh: "Limiar de aviso",
+    critTh: "Limiar crítico",
+    models_title: "Base matemática",
+    readme_title: "README",
+    demo_note: "Use o exemplo se não tiver dados reais."
+  },
+  ru: {
+    title: "F'J AIBUKS Система раннего оповещения банковской заразности",
+    sub: "Математическое моделирование и оповещения в браузере для финансовых сетей.",
+    nav: {home:"Главная", sim:"Моделирование", models:"Модели", debtrank:"DebtRank", firesale:"Fire-Sale", sup:"Руководители", demo:"Демо", readme:"README"},
+    download: "Скачать CSV",
+    demoBtn: "Запустить демо",
+    run: "Запустить (Моделирование & Оповещение)",
+    export: "Экспорт CSV",
+    status_idle: "Статус: ожидание",
+    status_running: "Выполняется моделирование...",
+    status_done: "Моделирование завершено",
+    banks: "Banks CSV (по одной строке на банк)",
+    exposures: "Exposures CSV (список связей)",
+    orUse: "Или используйте пример",
+    loadSample: "Загрузить пример",
+    shockType: "Тип шока",
+    shockSingle: "Внешний шок одному банку",
+    shockFX: "Унифицированный FX-шок",
+    shockBank: "ID целевого банка",
+    shockMag: "Величина шока (0-1)",
+    recovery: "Контролы восстановления (alpha / beta)",
+    hintRecovery: "Alpha: множитель внешних активов. Beta: восстановление входящих платежей.",
+    weights: "Веса индекса риска (нормировать)",
+    warnTh: "Порог предупреждения",
+    critTh: "Критический порог",
+    models_title: "Математическая основа",
+    readme_title: "README",
+    demo_note: "Используйте пример, если нет реальных данных."
+  },
+  tr: {
+    title: "F'J AIBUKS Banka Bulaşma Erken Uyarı Sistemi",
+    sub: "Finansal ağlar için tarayıcı tabanlı matematiksel modelleme ve erken uyarı.",
+    nav: {home:"Ana Sayfa", sim:"Simülasyon", models:"Modeller", debtrank:"DebtRank", firesale:"Fire-Sale", sup:"Danışmanlar", demo:"Demo", readme:"README"},
+    download: "CSV İndir",
+    demoBtn: "Demo Çalıştır",
+    run: "Çalıştır (Simülasyon & Erken Uyarı)",
+    export: "CSV Dışa Aktar",
+    status_idle: "Durum: boşta",
+    status_running: "Simülasyon çalışıyor...",
+    status_done: "Simülasyon tamamlandı",
+    banks: "Banks CSV (her banka için bir satır)",
+    exposures: "Exposures CSV (kenar listesi)",
+    orUse: "Veya örnek veri kullan",
+    loadSample: "Örneği Yükle",
+    shockType: "Şok türü",
+    shockSingle: "Tek bankaya dış şok",
+    shockFX: "Uniform FX şoku",
+    shockBank: "Hedef banka id'si",
+    shockMag: "Şok büyüklüğü (0-1)",
+    recovery: "Kurtarma kontrolleri (alpha / beta)",
+    hintRecovery: "Alpha: dış varlık çarpanı. Beta: gelen ödemelerden kurtarma.",
+    weights: "Risk indeksi ağırlıkları (normalize)",
+    warnTh: "Uyarı eşiği",
+    critTh: "Kritik eşik",
+    models_title: "Matematiksel Temel",
+    readme_title: "README",
+    demo_note: "Gerçek veri yoksa örneği kullanın."
+  }
+};
+
+/* ---------------------------
+   Insert flag buttons
+   --------------------------- */
+const langRow = document.getElementById('langRow');
+LANGS.forEach(lang=>{
+  const b = document.createElement('button');
+  b.className = 'flag-btn';
+  b.title = lang.name;
+  b.innerText = lang.flag;
+  b.dataset.code = lang.code;
+  b.addEventListener('click', ()=> setLanguage(lang.code));
+  langRow.appendChild(b);
+});
+
+/* persist language */
+const savedLang = localStorage.getItem('ewf_lang') || 'en';
+setLanguage(savedLang);
+
+/* update UI with translations */
+function setLanguage(code){
+  if(!TRANSLATIONS[code]) code='en';
+  localStorage.setItem('ewf_lang', code);
+  document.documentElement.lang = code;
+  const t = TRANSLATIONS[code];
+
+  // header
+  document.getElementById('iu_title').innerText = t.title;
+  document.getElementById('iu_sub').innerText = t.sub;
+
+  // nav
+  document.querySelectorAll('nav a').forEach(a=>{
+    const v = a.getAttribute('data-view');
+    if(v && t.nav && t.nav[v]) a.textContent = t.nav[v];
+  });
+
+  // top buttons
+  document.getElementById('downloadTemplates').innerText = t.download;
+  document.getElementById('btnDemo').innerText = t.demoBtn;
+  document.getElementById('runBtn').innerText = t.run;
+  document.getElementById('exportBtn').innerText = t.export;
+  document.getElementById('status').innerText = t.status_idle;
+
+  // simulation labels
+  document.getElementById('lbl_banks').innerText = t.banks;
+  document.getElementById('hint_banks').innerText = TRANSLATIONS[code].hint_banks || TRANSLATIONS['en'].hint_banks || "Columns: bank_id,bank_name,total_assets,total_liabilities,equity,external_assets";
+  document.getElementById('lbl_exposures').innerText = t.exposures;
+  document.getElementById('hint_exposures').innerText = TRANSLATIONS[code].hint_exposures || TRANSLATIONS['en'].hint_exposures || "Columns: from_bank_id,to_bank_id,amount";
+  document.getElementById('lbl_or').innerText = t.orUse;
+  document.getElementById('loadSample').innerText = t.loadSample;
+  document.getElementById('lbl_shock').innerText = t.shockType;
+  document.getElementById('lbl_shockBank').innerText = t.shockBank;
+  document.getElementById('lbl_shockMag').innerText = t.shockMag;
+  document.getElementById('lbl_recovery').innerText = t.recovery;
+  document.getElementById('hint_recovery').innerText = t.hintRecovery || '';
+  document.getElementById('ui_results').innerText = t.nav && t.nav.sim ? t.nav.sim : 'Results';
+
+  // README/demo text
+  document.querySelector('#home_h').textContent = t.title || TRANSLATIONS['en'].title;
+  document.querySelector('#home_p').textContent = t.sub || TRANSLATIONS['en'].sub;
+
+  // mark active flag visually
+  document.querySelectorAll('.flag-btn').forEach(btn=> btn.style.opacity = (btn.dataset.code === code) ? '1' : '0.55');
+}
+
+/* ---------------------------
+   CSV templates
+   --------------------------- */
+const banksTemplateText = `bank_id,bank_name,total_assets,total_liabilities,equity,external_assets
+1,Alpha Bank,1000,900,100,200
+2,Beta Bank,800,700,100,150
+3,Gamma Bank,600,550,50,80
+4,Delta Bank,400,380,20,40
+5,Epsilon Bank,300,280,20,50
+`;
+const exposuresTemplateText = `from_bank_id,to_bank_id,amount
+1,2,120
+1,3,50
+2,1,80
+2,3,60
+3,4,40
+4,1,20
+5,2,30
+`;
+
+document.getElementById('downloadTemplates').addEventListener('click', ()=>{
+  const a1 = document.createElement('a'); a1.href = URL.createObjectURL(new Blob([banksTemplateText],{type:'text/csv'})); a1.download='banks_template.csv'; a1.click();
+  const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([exposuresTemplateText],{type:'text/csv'})); a2.download='exposures_template.csv'; a2.click();
+});
+
+/* ---------------------------
+   CSV helpers
+   --------------------------- */
+function parseCSV(text){ return d3.csvParse(text); }
+function downloadCSV(filename, rows){
+  const csv = rows.map(r => r.map(c => (typeof c === 'string' && c.includes(',')) ? `"${c.replace(/"/g,'""')}"` : c).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = filename; a.click();
+}
+
+/* ---------------------------
+   Build L matrix
+   --------------------------- */
+function buildLMatrix(banks, exposures){
+  const idToIndex = new Map(banks.map((b,i)=>[String(b.bank_id), i]));
+  const N = banks.length;
+  const L = Array.from({length:N}, ()=>new Array(N).fill(0));
+  exposures.forEach(row=>{
+    const from = idToIndex.get(String(row.from_bank_id));
+    const to = idToIndex.get(String(row.to_bank_id));
+    if(from !== undefined && to !== undefined){
+      L[from][to] = +row.amount;
+    }
+  });
+  return {L, idToIndex};
+}
+
+/* ---------------------------
+   Eisenberg-Noe with recovery
+   --------------------------- */
+function eisenbergNoeWithRecovery(L,e,alpha=1,beta=1,tol=1e-8,maxIter=2000){
+  const N=L.length;
+  const pbar = new Array(N).fill(0);
+  for(let i=0;i<N;i++) pbar[i]=L[i].reduce((s,x)=>s+x,0);
+  const Pi = Array.from({length:N}, ()=>new Array(N).fill(0));
+  for(let i=0;i<N;i++){
+    if(pbar[i]>0) for(let j=0;j<N;j++) Pi[i][j]=L[i][j]/pbar[i];
+  }
+  let p = pbar.slice();
+  for(let it=0; it<maxIter; it++){
+    const incoming = new Array(N).fill(0);
+    for(let j=0;j<N;j++) for(let i=0;i<N;i++) incoming[j]+=Pi[i][j]*p[i];
+    const newp = new Array(N); let diff=0;
+    for(let i=0;i<N;i++){
+      const available = alpha*e[i] + beta*incoming[i];
+      newp[i] = Math.min(pbar[i], available);
+      diff += Math.abs(newp[i]-p[i]);
+    }
+    p=newp;
+    if(diff<tol) break;
+  }
+  return p;
+}
+
+/* ---------------------------
+   Eigenvector centrality (symmetric)
+   --------------------------- */
+function eigenCentrality(L, maxIter=100, tol=1e-6){
+  const N=L.length;
+  const A = Array.from({length:N}, ()=>new Array(N).fill(0));
+  for(let i=0;i<N;i++) for(let j=0;j<N;j++) A[i][j] = (L[i][j] + L[j][i]) / 2;
+  let x = new Array(N).fill(1);
+  for(let it=0; it<maxIter; it++){
+    const y = new Array(N).fill(0);
+    for(let i=0;i<N;i++) for(let j=0;j<N;j++) y[i] += A[i][j] * x[j];
+    const norm = Math.sqrt(y.reduce((s,v)=>s+v*v,0)) || 1;
+    for(let i=0;i<N;i++) y[i] /= norm;
+    const diff = y.map((v,i)=>Math.abs(v-x[i])).reduce((s,a)=>s+a,0);
+    x = y;
+    if(diff < tol) break;
+  }
+  const minv = Math.min(...x), maxv = Math.max(...x);
+  if(maxv===minv) return x.map(()=>0);
+  return x.map(v => (v - minv) / (maxv - minv));
+}
+
+/* ---------------------------
+   Risk index
+   --------------------------- */
+function computeRiskIndex(banks, L, weights){
+  const N=banks.length;
+  const equityRatios = banks.map(b => { const assets=+b.total_assets||0; const eq=+b.equity||0; return assets>0?Math.max(0,Math.min(1,eq/assets)):0; });
+  const leverage = banks.map(b => { const assets=+b.total_assets||0; const liab=+b.total_liabilities||0; return assets>0?Math.max(0,Math.min(10,liab/assets)):0; });
+  const maxLev = Math.max(...leverage,1);
+  const leverageNorm = leverage.map(v=>Math.min(1,v/maxLev));
+  const external = banks.map(b=>+b.external_assets||0);
+  const maxExt = Math.max(...external,1);
+  const externalNorm = external.map(v=>Math.min(1,v/maxExt));
+  const centrality = eigenCentrality(L);
+  const results=[];
+  for(let i=0;i<N;i++){
+    const r = weights.equity * (1 - equityRatios[i]) + weights.leverage * leverageNorm[i] + weights.external * externalNorm[i] + weights.cent * centrality[i];
+    results.push({equityRatio:+equityRatios[i].toFixed(4),leverage:+leverage[i].toFixed(4),leverageNorm:+leverageNorm[i].toFixed(4),external:+external[i],externalNorm:+externalNorm[i].toFixed(4),centrality:+centrality[i].toFixed(4),R:+r.toFixed(4)});
+  }
+  return results;
+}
+
+/* ---------------------------
+   DebtRank (simple)
+   --------------------------- */
+function computeDebtRank(L){
+  const N=L.length;
+  const colSum = new Array(N).fill(0);
+  for(let i=0;i<N;i++) for(let j=0;j<N;j++) colSum[j] += L[i][j];
+  const scores = new Array(N).fill(0);
+  for(let i=0;i<N;i++){ let s=0; for(let j=0;j<N;j++) s += (colSum[j]>0 ? L[i][j]/colSum[j] : 0); scores[i]=s; }
+  const minv = Math.min(...scores), maxv = Math.max(...scores);
+  return scores.map(v => (maxv===minv?0: (v-minv)/(maxv-minv)));
+}
+
+/* ---------------------------
+   Fire-sale sim
+   --------------------------- */
+function fireSaleSimulation(P0=1, lambda=0.3, liqFrac=0.2){
+  const steps=50; const out=[];
+  for(let k=0;k<=steps;k++){
+    const q = (k/steps)*liqFrac;
+    const Pt = Math.max(0, P0*(1 - lambda*q));
+    out.push({q: +q.toFixed(4), P: +Pt.toFixed(4)});
+  }
+  return out;
+}
+
+/* ---------------------------
+   UI flow
+   --------------------------- */
+let banksData=null, exposuresData=null, lastResults=null;
+const banksFileEl = document.getElementById('banksFile'), expFileEl = document.getElementById('expFile');
+const loadSampleBtn = document.getElementById('loadSample'), runBtn = document.getElementById('runBtn'), exportBtn = document.getElementById('exportBtn');
+const statusEl = document.getElementById('status'), summaryEl = document.getElementById('summary'), resultsTbody = document.querySelector('#resultsTable tbody');
+const svg = d3.select('#svgViz'), tip = d3.select('#tip');
+
+/* file load */
+banksFileEl.addEventListener('change', async (ev)=>{ const f=ev.target.files[0]; if(!f) return; const txt=await f.text(); banksData = parseCSV(txt); statusEl.textContent = `${banksData.length} banks loaded`; });
+expFileEl.addEventListener('change', async (ev)=>{ const f=ev.target.files[0]; if(!f) return; const txt=await f.text(); exposuresData = parseCSV(txt); statusEl.textContent = `${exposuresData.length} exposures loaded`; });
+
+loadSampleBtn.addEventListener('click', ()=> loadSample());
+document.getElementById('btnDemo').addEventListener('click', ()=> loadSampleAndRun());
+
+function loadSample(){ banksData = parseCSV(banksTemplateText); exposuresData = parseCSV(exposuresTemplateText); statusEl.textContent = `Sample loaded (banks=${banksData.length}, edges=${exposuresData.length})`; summaryEl.innerText='Sample loaded. Run simulation.'; }
+function loadSampleAndRun(){ loadSample(); setTimeout(()=> runSimulation(), 120); }
+
+/* shock controls show/hide */
+document.getElementById('shockType').addEventListener('change', ()=>{ const v=document.getElementById('shockType').value; document.getElementById('shockControls').style.display=(v==='single' || v==='fx')?'block':'none'; });
+
+/* sync alpha/beta inputs */
+['alpha','alphaNum'].forEach(id=> document.getElementById(id).addEventListener('input',(e)=>{ document.getElementById('alpha').value = document.getElementById('alphaNum').value = e.target.value; }));
+['beta','betaNum'].forEach(id=> document.getElementById(id).addEventListener('input',(e)=>{ document.getElementById('beta').value = document.getElementById('betaNum').value = e.target.value; }));
+
+/* sync weight sliders */
+[['w_equity','w_equity_n'],['w_leverage','w_leverage_n'],['w_external','w_external_n'],['w_cent','w_cent_n']].forEach(pair=>{
+  const r=document.getElementById(pair[0]), n=document.getElementById(pair[1]);
+  r.addEventListener('input', ()=> n.value = r.value);
+  n.addEventListener('input', ()=> r.value = n.value);
+});
+
+/* run/ export */
+runBtn.addEventListener('click', ()=> { if(!banksData || !exposuresData) return alert('Please load banks.csv and exposures.csv or use sample.'); statusEl.textContent = TRANSLATIONS[localStorage.getItem('ewf_lang')||'en'].status_running; setTimeout(runSimulation, 50); });
+exportBtn.addEventListener('click', ()=> { if(!lastResults) return alert('No results yet.'); const rows=[['bank_id','bank_name','equityRatio','leverage','external','centrality','R','status']]; lastResults.forEach(r=> rows.push([r.bank_id,r.bank_name,r.equityRatio,r.leverage,r.external,r.centrality,r.R,r.status])); downloadCSV('ewf_results.csv', rows); });
+
+/* run simulation implementation */
+function runSimulation(){
+  const banks = banksData.map(b=>({bank_id:b.bank_id,bank_name:b.bank_name||('Bank'+b.bank_id),total_assets:+b.total_assets||0,total_liabilities:+b.total_liabilities||0,equity:+b.equity||0,external_assets:+b.external_assets||0}));
+  const {L, idToIndex} = buildLMatrix(banks, exposuresData);
+  let e = banks.map(b=>b.external_assets);
+  const st = document.getElementById('shockType').value;
+  if(st==='single'){ const idx = idToIndex.get(String(document.getElementById('shockBank').value)); const mag = +document.getElementById('shockMag').value||0; if(idx!==undefined) e[idx] = Math.max(0, e[idx]*(1-mag)); }
+  else if(st==='fx'){ const mag = +document.getElementById('shockMag').value||0; e = e.map(v=>Math.max(0, v*(1-mag))); }
+  const alpha = parseFloat(document.getElementById('alphaNum').value)||1.0;
+  const beta = parseFloat(document.getElementById('betaNum').value)||1.0;
+  const payments = eisenbergNoeWithRecovery(L,e,alpha,beta);
+  const pbar = L.map(row=>row.reduce((s,x)=>s+x,0));
+
+  const we = parseFloat(document.getElementById('w_equity_n').value)||0; const wl = parseFloat(document.getElementById('w_leverage_n').value)||0;
+  const wx = parseFloat(document.getElementById('w_external_n').value)||0; const wc = parseFloat(document.getElementById('w_cent_n').value)||0;
+  const totalW = we+wl+wx+wc || 1; const weights = {equity:we/totalW,leverage:wl/totalW,external:wx/totalW,cent:wc/totalW};
+
+  const riskRes = computeRiskIndex(banks,L,weights);
+  const warnTh = parseFloat(document.getElementById('warnTh').value)||0.4; const critTh = parseFloat(document.getElementById('critTh').value)||0.7;
+
+  const results = banks.map((b,i)=>{ const r=riskRes[i]; const paid = +payments[i].toFixed(6); const owed = +pbar[i].toFixed(6); const defaulted = (paid < owed - 1e-9); let riskStatus = (r.R >= critTh) ? 'Critical' : (r.R >= warnTh ? 'Warning' : 'Healthy'); const status = defaulted ? 'Defaulted' : riskStatus; return {bank_id:b.bank_id,bank_name:b.bank_name,total_obligation:owed,payment:paid,equityRatio:r.equityRatio,leverage:r.leverage,external:r.external,centrality:r.centrality,R:r.R,status}; });
+
+  lastResults = results;
+  const totalDefaults = results.filter(r=>r.status==='Defaulted').length;
+  const warnings = results.filter(r=>r.status==='Warning').map(r=>r.bank_name+' (R='+r.R+')');
+  const criticals = results.filter(r=>r.status==='Critical').map(r=>r.bank_name+' (R='+r.R+')');
+  document.getElementById('summary').innerText = `Banks: ${banks.length} | Defaulted: ${totalDefaults} | Warnings: ${warnings.length} | Critical: ${criticals.length}`;
+  document.getElementById('warningList')?.innerText && (document.getElementById('warningList').innerText = warnings.join(', '));
+  document.getElementById('criticalList')?.innerText && (document.getElementById('criticalList').innerText = criticals.join(', '));
+  renderTable(results);
+  renderNetwork(banks,L,results);
+  statusEl.textContent = TRANSLATIONS[localStorage.getItem('ewf_lang')||'en'].status_done;
+}
+
+/* render table */
+function renderTable(results){
+  resultsTbody.innerHTML = '';
+  results.forEach(r=>{ const tr=document.createElement('tr'); tr.innerHTML = `<td>${r.bank_id}</td><td>${r.bank_name}</td><td>${r.equityRatio}</td><td>${r.leverage}</td><td>${r.external}</td><td>${r.centrality}</td><td>${r.R}</td><td>${r.status}</td>`; resultsTbody.appendChild(tr); });
+}
+
+/* D3 network rendering */
+function renderNetwork(banks,L,results){
+  const N=banks.length; const nodes=banks.map((b,i)=>({id:i,bank_id:b.bank_id,name:b.bank_name})); const links=[];
+  for(let i=0;i<N;i++) for(let j=0;j<N;j++) if(L[i][j]>0) links.push({source:i,target:j,value:L[i][j]});
+  svg.selectAll('*').remove();
+  const width = svg.node().clientWidth; const height = +svg.attr('height');
+  const defs = svg.append('defs'); defs.append('marker').attr('id','arrow').attr('viewBox','0 -5 10 10').attr('refX',16).attr('refY',0).attr('markerWidth',6).attr('markerHeight',6).attr('orient','auto').append('path').attr('d','M0,-5L10,0L0,5').attr('fill','#94a3b8');
+  const link = svg.append('g').attr('stroke','#cbd5e1').selectAll('line').data(links).join('line').attr('stroke-width', d=> Math.max(1, Math.sqrt(d.value)/2)).attr('marker-end','url(#arrow)');
+  const nodeG = svg.append('g').selectAll('g').data(nodes).join('g').call(d3.drag().on('start', dragstarted).on('drag', dragged).on('end', dragended));
+  nodeG.append('circle').attr('r', d=> 10 + 6 * (results[d.id].centrality || 0)).attr('stroke','#0f172a').attr('stroke-width',1.2).attr('fill', d=> nodeColor(results[d.id].status));
+  nodeG.append('text').text(d=>d.name).attr('font-size',11).attr('text-anchor','middle').attr('dy',28);
+  nodeG.on('mouseover', (event,d)=>{ const r=results[d.id]; tip.style('display','block').html(`<b>${r.bank_name}</b><br>R: ${r.R}<br>Status: ${r.status}<br>Equity ratio: ${r.equityRatio}`).style('left',(event.pageX+10)+'px').style('top',(event.pageY+10)+'px'); }).on('mouseout', ()=> tip.style('display','none'));
+  const simulation = d3.forceSimulation(nodes).force('link', d3.forceLink(links).id(d=>d.id).distance(120).strength(0.6)).force('charge', d3.forceManyBody().strength(-400)).force('center', d3.forceCenter(width/2,height/2)).on('tick', ticked);
+  function ticked(){ link.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y); nodeG.attr('transform', d=>`translate(${d.x},${d.y})`); }
+  function nodeColor(status){ if(status==='Critical') return 'var(--danger)'; if(status==='Warning') return 'var(--warn)'; if(status==='Defaulted') return '#7f1d1d'; return 'var(--ok)'; }
+  function dragstarted(event,d){ if(!event.active) simulation.alphaTarget(0.3).restart(); d.fx=d.x; d.fy=d.y; }
+  function dragged(event,d){ d.fx=event.x; d.fy=event.y; }
+  function dragended(event,d){ if(!event.active) simulation.alphaTarget(0); d.fx=null; d.fy=null; }
+}
+
+/* ---------------------------
+   DebtRank UI
+   --------------------------- */
+document.getElementById('runDebtRank').addEventListener('click', ()=>{
+  if(!banksData || !exposuresData) return alert('Load data first.');
+  const banks = banksData.map(b=>({bank_id:b.bank_id,bank_name:b.bank_name||'Bank'+b.bank_id}));
+  const {L} = buildLMatrix(banks, exposuresData);
+  const dr = computeDebtRank(L);
+  const chart = d3.select('#debtRankChart'); chart.selectAll('*').remove();
+  const width = chart.node().clientWidth, height = +chart.node().clientHeight;
+  const data = banks.map((b,i)=>({name:b.bank_name, score:dr[i]})).sort((a,b)=>b.score-a.score);
+  const x = d3.scaleLinear().domain([0,1]).range([0,width-140]);
+  const g = chart.append('g');
+  data.forEach((d,i)=>{
+    g.append('text').attr('x',0).attr('y',20 + i*24).text(d.name).attr('font-size',12);
+    g.append('rect').attr('x',140).attr('y',10 + i*24).attr('width', x(d.score)).attr('height',14).attr('fill','#2563eb').attr('opacity',0.9);
+    g.append('text').attr('x',140 + x(d.score)+6).attr('y',22 + i*24).text((d.score).toFixed(3)).attr('font-size',12);
+  });
+  document.getElementById('debtRankList').innerText = data.map(d=>d.name+' ('+d.score.toFixed(3)+')').join(', ');
+});
+document.getElementById('exportDebt').addEventListener('click', ()=>{
+  if(!banksData || !exposuresData) return alert('Load data first.');
+  const banks = banksData.map(b=>({bank_id:b.bank_id,bank_name:b.bank_name||'Bank'+b.bank_id}));
+  const {L} = buildLMatrix(banks, exposuresData);
+  const dr = computeDebtRank(L);
+  const rows=[['bank_id','bank_name','DebtRank']]; banks.forEach((b,i)=> rows.push([b.bank_id,b.bank_name,dr[i].toFixed(6)])); downloadCSV('debtrank.csv', rows);
+});
+
+/* ---------------------------
+   Fire-sale UI
+   --------------------------- */
+document.getElementById('runFire').addEventListener('click', ()=>{
+  const lambda = parseFloat(document.getElementById('lambda').value)||0.3;
+  const liqFrac = parseFloat(document.getElementById('liqFrac').value)||0.2;
+  const series = fireSaleSimulation(1,lambda,liqFrac);
+  const chart = d3.select('#fireChart'); chart.selectAll('*').remove();
+  const width = chart.node().clientWidth, height = +chart.node().clientHeight;
+  const x = d3.scaleLinear().domain([0, d3.max(series, d=>d.q)]).range([40, width-20]);
+  const y = d3.scaleLinear().domain([0,1]).range([height-30, 10]);
+  const svgc = chart.append('svg').attr('width',width).attr('height',height);
+  const line = d3.line().x(d=>x(d.q)).y(d=>y(d.P));
+  svgc.append('path').datum(series).attr('d',line).attr('fill','none').attr('stroke','#ef4444').attr('stroke-width',2);
+  svgc.append('g').selectAll('text').data(series.filter((d,i)=>i%10===0)).enter().append('text').attr('x',d=>x(d.q)).attr('y',d=>y(d.P)-8).text(d=>d.P).attr('font-size',10).attr('text-anchor','middle');
+  document.getElementById('fireInfo').innerText = `λ=${lambda}, max liquidation=${liqFrac}`;
+});
+document.getElementById('exportFire').addEventListener('click', ()=>{
+  const lambda = parseFloat(document.getElementById('lambda').value)||0.3;
+  const liqFrac = parseFloat(document.getElementById('liqFrac').value)||0.2;
+  const series = fireSaleSimulation(1,lambda,liqFrac);
+  const rows=[['liq_frac','price']]; series.forEach(s=>rows.push([s.q,s.P])); downloadCSV('firesale.csv', rows);
+});
+
+/* ---------------------------
+   Demo controls
+   --------------------------- */
+document.getElementById('demoLoadRun').addEventListener('click', ()=>{ loadSampleAndRun(); document.querySelector('nav a[data-view="sim"]').click(); });
+document.getElementById('demoLoad').addEventListener('click', ()=> loadSample());
+document.getElementById('demoReset').addEventListener('click', ()=>{ banksData=null;exposuresData=null; lastResults=null; svg.selectAll('*').remove(); resultsTbody.innerHTML=''; summaryEl.innerText='No simulation yet.'; statusEl.textContent='Status: idle'; });
+
+/* ---------------------------
+   Navigation
+   --------------------------- */
+document.querySelectorAll('nav a').forEach(a=> a.addEventListener('click', (ev)=>{
+  ev.preventDefault();
+  document.querySelectorAll('nav a').forEach(n=>n.classList.remove('active'));
+  ev.currentTarget.classList.add('active');
+  const view = ev.currentTarget.getAttribute('data-view');
+  document.querySelectorAll('.section').forEach(s=>s.style.display='none');
+  document.getElementById(view).style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+
+/* initialize view */
+document.querySelector('nav a[data-view="home"]').click();
+
+/* tooltip hide */
+document.addEventListener('click', ()=> d3.select('#tip').style('display','none'));
+
+/* done */
+</script>
+</body>
+</html>
